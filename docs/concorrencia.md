@@ -3,7 +3,15 @@
 Objetivo: mostrar que dois usuários **não conseguem reservar o mesmo horário da mesma sala**, mesmo quando as
 duas tentativas acontecem ao mesmo tempo. Quem garante isso é o banco (constraint `EXCLUDE`), não a aplicação.
 
-## 1. Roteiro manual (dois terminais)
+## 1. Roteiro ao vivo (dois terminais)
+
+Forma mais simples: no terminal 1, `./scripts/pessoa.sh A` (Karen reserva a S108 das 9h às 11h e o script pergunta se
+confirma ou desiste, mantendo a transação aberta); no terminal 2, `./scripts/pessoa.sh B` (Lucas tenta 10h-12h e fica
+esperando). Responda `C` em A → B recebe o erro de conflito; repita e responda `D` → B consegue. O dia é escolhido
+sozinho (primeira data livre da S108 a partir de 20 dias), então dá para repetir sem recriar o banco.
+Os arquivos SQL estão em `sql/demo/`.
+
+### Versão com comandos SQL digitados
 
 Pré-requisito: `./scripts/reset_db.sh` (banco limpo). Nos dois terminais, na pasta do projeto, conecte como a aplicação
 (a senha `APP_SENHA` está no `.env`):

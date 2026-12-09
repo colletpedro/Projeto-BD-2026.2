@@ -20,6 +20,8 @@ cd app && ../.venv/bin/python main.py
 | `scripts/testar.sh` | Recria o banco e testa cada regra conectado como `app_reservas`; depois confere a auditoria. |
 | `scripts/explain.sh` | EXPLAIN ANALYZE sem índices, cria os índices, EXPLAIN de novo. Salva em `docs/evidencias/`. |
 | `scripts/concorrencia.sh` | Duas sessões simultâneas disputando o mesmo horário (COMMIT, ROLLBACK e mesmo usuário). |
+| `scripts/pessoa.sh A` / `B` | A mesma disputa ao vivo, uma pessoa em cada terminal; A escolhe confirmar ou desistir. |
+| `scripts/seguranca.sh` | Mostra o que a role da aplicação pode e não pode fazer, e as últimas linhas do log. |
 
 ## Regras de negócio (todas no banco)
 
