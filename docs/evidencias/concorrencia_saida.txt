@@ -1,0 +1,56 @@
+ Container reservas_db Running 
+ Container reservas_db Waiting 
+ Container reservas_db Healthy 
+
+################ 1) A faz COMMIT; B (outro usuário, horário sobreposto) deve esperar e falhar ################
+--- sessão A ---
+00:13:54.545 A: BEGIN
+00:13:54.545 A: chamando criar_reserva (sala 8, usuario 11, 9h-11h)
+reserva criada, id 18
+00:13:54.547 A: criar_reserva terminou
+00:13:59.557 A: COMMIT executado
+--- sessão B ---
+00:13:55.594 B: BEGIN
+00:13:55.594 B: chamando criar_reserva (sala 8, usuario 12, 10h-12h)
+ERROR:  A sala S108 já está reservada nesse horário
+HINT:  Horário ocupado: 29/12/2026 09:00 a 11:00. Escolha outro horário.
+00:13:59.560 B: criar_reserva terminou
+00:13:59.564 B: COMMIT executado
+
+################ 2) A faz ROLLBACK; B deve esperar e conseguir reservar ################
+--- sessão A ---
+00:13:59.730 A: BEGIN
+00:13:59.730 A: chamando criar_reserva (sala 8, usuario 11, 9h-11h)
+reserva criada, id 20
+00:13:59.733 A: criar_reserva terminou
+00:14:04.742 A: ROLLBACK executado
+--- sessão B ---
+00:14:00.765 B: BEGIN
+00:14:00.765 B: chamando criar_reserva (sala 8, usuario 12, 10h-12h)
+reserva criada, id 21
+00:14:04.745 B: criar_reserva terminou
+00:14:04.748 B: COMMIT executado
+
+################ 3) Mesmo usuário (13) em salas diferentes: B espera pela trava do usuário, sem conflito de sala ################
+--- sessão A ---
+00:14:04.899 A: BEGIN
+00:14:04.899 A: chamando criar_reserva (sala 7, usuario 13, 9h-11h)
+reserva criada, id 22
+00:14:04.902 A: criar_reserva terminou
+00:14:09.913 A: COMMIT executado
+--- sessão B ---
+00:14:05.924 B: BEGIN
+00:14:05.924 B: chamando criar_reserva (sala 8, usuario 13, 9h-11h)
+reserva criada, id 23
+00:14:09.922 B: criar_reserva terminou
+00:14:09.927 B: COMMIT executado
+
+################ Estado final das agendas (v_agenda_dia) ################
+ sala_codigo | dias_a_frente | inicio |  fim  | usuario_nome 
+-------------+---------------+--------+-------+--------------
+ S108        |            20 | 09:00  | 11:00 | Karen
+ S108        |            21 | 10:00  | 12:00 | Lucas
+ S107        |            22 | 09:00  | 11:00 | Mariana
+ S108        |            22 | 09:00  | 11:00 | Mariana
+(4 rows)
+

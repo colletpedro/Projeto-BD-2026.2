@@ -1,0 +1,50 @@
+=== Q1: agenda da sala S101 em um dia ===
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=201.32..201.33 rows=3 width=133) (actual time=0.377..0.378 rows=4 loops=1)
+   Sort Key: (lower(r.periodo))
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=161
+   ->  Nested Loop  (cost=31.03..201.30 rows=3 width=133) (actual time=0.287..0.357 rows=4 loops=1)
+         Buffers: shared hit=158
+         ->  Index Scan using pk_sala on sala s  (cost=0.15..8.17 rows=1 width=68) (actual time=0.002..0.002 rows=1 loops=1)
+               Index Cond: (id = 1)
+               Buffers: shared hit=2
+         ->  Hash Join  (cost=30.88..193.06 rows=3 width=71) (actual time=0.281..0.350 rows=4 loops=1)
+               Hash Cond: (r.usuario_id = u.id)
+               Buffers: shared hit=156
+               ->  Bitmap Heap Scan on reserva r  (cost=28.53..190.70 rows=3 width=53) (actual time=0.252..0.320 rows=4 loops=1)
+                     Recheck Cond: ((sala_id = 1) AND (status = 'ATIVA'::status_reserva))
+                     Filter: (((lower(periodo) AT TIME ZONE 'America/Fortaleza'::text))::date = '2026-10-28'::date)
+                     Rows Removed by Filter: 562
+                     Heap Blocks: exact=137
+                     Buffers: shared hit=155
+                     ->  Bitmap Index Scan on sem_conflito  (cost=0.00..28.53 rows=567 width=0) (actual time=0.061..0.061 rows=566 loops=1)
+                           Index Cond: (sala_id = 1)
+                           Buffers: shared hit=12
+               ->  Hash  (cost=1.60..1.60 rows=60 width=26) (actual time=0.018..0.018 rows=60 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 12kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on usuario u  (cost=0.00..1.60 rows=60 width=26) (actual time=0.003..0.006 rows=60 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=257
+ Planning Time: 0.262 ms
+ Execution Time: 0.580 ms
+(30 rows)
+
+=== Q2: reservas ativas futuras do usuário 5 (contagem do trigger) ===
+                                                QUERY PLAN                                                
+----------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=395.01..395.02 rows=1 width=8) (actual time=0.432..0.432 rows=1 loops=1)
+   Buffers: shared hit=148
+   ->  Seq Scan on reserva  (cost=0.00..394.85 rows=65 width=0) (actual time=0.002..0.431 rows=1 loops=1)
+         Filter: ((usuario_id = 5) AND (status = 'ATIVA'::status_reserva) AND (lower(periodo) > now()))
+         Rows Removed by Filter: 10970
+         Buffers: shared hit=148
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.020 ms
+ Execution Time: 0.437 ms
+(10 rows)
+

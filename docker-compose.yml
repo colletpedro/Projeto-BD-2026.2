@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres:16
+    container_name: reservas_db
+    environment:
+      POSTGRES_DB: reservas
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      TZ: America/Fortaleza
+      PGTZ: America/Fortaleza
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - ./sql:/sql:ro
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

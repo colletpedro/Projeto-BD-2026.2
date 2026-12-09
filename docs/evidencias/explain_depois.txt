@@ -1,0 +1,51 @@
+=== Q1: agenda da sala S101 em um dia ===
+                                                                                        QUERY PLAN                                                                                         
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=25.41..25.42 rows=3 width=133) (actual time=0.057..0.057 rows=4 loops=1)
+   Sort Key: (lower(r.periodo))
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=15
+   ->  Nested Loop  (cost=15.30..25.39 rows=3 width=133) (actual time=0.042..0.049 rows=4 loops=1)
+         Buffers: shared hit=12
+         ->  Index Scan using pk_sala on sala s  (cost=0.15..8.17 rows=1 width=68) (actual time=0.001..0.002 rows=1 loops=1)
+               Index Cond: (id = 1)
+               Buffers: shared hit=2
+         ->  Hash Join  (cost=15.15..17.15 rows=3 width=71) (actual time=0.022..0.028 rows=4 loops=1)
+               Hash Cond: (u.id = r.usuario_id)
+               Buffers: shared hit=4
+               ->  Seq Scan on usuario u  (cost=0.00..1.60 rows=60 width=26) (actual time=0.001..0.003 rows=60 loops=1)
+                     Buffers: shared hit=1
+               ->  Hash  (cost=15.11..15.11 rows=3 width=53) (actual time=0.013..0.013 rows=4 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=3
+                     ->  Bitmap Heap Scan on reserva r  (cost=4.32..15.11 rows=3 width=53) (actual time=0.009..0.010 rows=4 loops=1)
+                           Recheck Cond: ((sala_id = 1) AND (((lower(periodo) AT TIME ZONE 'America/Fortaleza'::text))::date = '2026-10-28'::date) AND (status = 'ATIVA'::status_reserva))
+                           Heap Blocks: exact=1
+                           Buffers: shared hit=3
+                           ->  Bitmap Index Scan on idx_reserva_sala_dia  (cost=0.00..4.32 rows=3 width=0) (actual time=0.004..0.004 rows=4 loops=1)
+                                 Index Cond: ((sala_id = 1) AND (((lower(periodo) AT TIME ZONE 'America/Fortaleza'::text))::date = '2026-10-28'::date))
+                                 Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=301
+ Planning Time: 0.310 ms
+ Execution Time: 0.085 ms
+(28 rows)
+
+=== Q2: reservas ativas futuras do usuário 5 (contagem do trigger) ===
+                                                                QUERY PLAN                                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=124.72..124.73 rows=1 width=8) (actual time=0.008..0.009 rows=1 loops=1)
+   Buffers: shared hit=3
+   ->  Bitmap Heap Scan on reserva  (cost=4.95..124.56 rows=65 width=0) (actual time=0.006..0.006 rows=1 loops=1)
+         Recheck Cond: ((usuario_id = 5) AND (lower(periodo) > now()) AND (status = 'ATIVA'::status_reserva))
+         Heap Blocks: exact=1
+         Buffers: shared hit=3
+         ->  Bitmap Index Scan on idx_reserva_usuario_futuras  (cost=0.00..4.94 rows=65 width=0) (actual time=0.004..0.004 rows=1 loops=1)
+               Index Cond: ((usuario_id = 5) AND (lower(periodo) > now()))
+               Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.040 ms
+ Execution Time: 0.017 ms
+(13 rows)
+
